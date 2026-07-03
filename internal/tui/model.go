@@ -6,6 +6,7 @@ import (
 	"github.com/charmbracelet/lipgloss"
 	"github.com/charmbracelet/ssh"
 	gossh "golang.org/x/crypto/ssh"
+	"github.com/khadidev/weread.sh/internal/content"
 )
 
 type sessionState int
@@ -16,15 +17,19 @@ const (
 	stateCLITools
 	stateOSSTrends
 	stateLangDigest
+	stateStoryDetail
 )
 
 type Model struct {
-	state       sessionState
-	width       int
-	height      int
-	fingerprint string
-	menuIndex   int
-	sections    []string
+	state        sessionState
+	prevState    sessionState
+	width        int
+	height       int
+	fingerprint  string
+	menuIndex    int
+	cursor       int
+	selectedStory *content.Story
+	sections     []string
 }
 
 func Handler(s ssh.Session) (tea.Model, []tea.ProgramOption) {

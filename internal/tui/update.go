@@ -11,12 +11,14 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m, nil
 
 	case tea.KeyMsg:
-		switch m.state {
-		case stateMenu:
-			return m.updateMenu(msg)
-		default:
-			return m.updateSection(msg)
-		}
+	switch m.state {
+	case stateMenu:
+		return m.updateMenu(msg)
+	case stateStoryDetail:
+		return m.updateStoryDetail(msg)
+	default:
+		return m.updateSection(msg)
+	}
 	}
 	return m, nil
 }
@@ -40,9 +42,39 @@ func (m Model) updateMenu(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 }
 
 func (m Model) updateSection(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
+	items := storiesForSection(m.state)
+
 	switch msg.String() {
-	case "ctrl+c", "q", "esc":
+	case "ctrl+c", "q":
+		return m, tea.Quit
+	case "esc":
 		m.state = stateMenu
+		m.cursor = 0
+	case "up", "k":
+		if m.cursor > 0 {
+			m.cursor--
+		}
+	case "down", "j":
+		if m.cursor < len(items)-1 {
+			m.cursor++
+		}
+	case "enter":
+		if len(items) > 0 {
+			m.prevState = m.state
+			m.selectedStory = &items[m.cursor]
+			m.state = stateStoryDetail
+		}
+	}
+	return m, nil
+}
+
+func (m Model) updateStoryDetail(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
+	switch msg.String() {
+	case "ctrl+c", "q":
+		return m, tea.Quit
+	case "esc":
+		m.state = m.prevState
+		m.selectedStory = nil
 	}
 	return m, nil
 }

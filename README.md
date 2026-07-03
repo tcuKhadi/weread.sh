@@ -11,38 +11,34 @@ SSH-native TUI newsletter for developers. Connect via terminal, no browser requi
 
 ## Requirements
 
-- Go 1.21+
+Go 1.21+
 
 ## Setup
 
-Clone repository:
-
 ```bash
-git clone https://github.com/khadidev/weread.sh.git
+git clone <repo-url>
 cd weread.sh
-```
-
-Install dependencies:
-
-```bash
 go mod tidy
-```
-
-Generate SSH host key:
-
-```bash
 mkdir -p .ssh
 ssh-keygen -t ed25519 -f .ssh/weread_ed25519 -N ""
+mkdir -p data
+echo '[]' > data/stories.json
+```
+
+## Build
+
+```bash
+go build -o bin/weread ./cmd/server
+go build -o bin/ingest ./cmd/ingest
 ```
 
 ## Run
 
 ```bash
-go build -o bin/weread ./cmd/server
 ./bin/weread
 ```
 
-Server starts on `0.0.0.0:23234`.
+Server starts on 0.0.0.0:23234.
 
 ## Connect
 
@@ -50,14 +46,31 @@ Server starts on `0.0.0.0:23234`.
 ssh -p 23234 localhost
 ```
 
-## Project Structure
+Up/down or j/k navigates. Enter selects a section or opens a story. Esc returns. q quits.
 
-cmd/server        entry point
-internal/ssh      SSH server, middleware
-internal/tui      TUI model, update, view, sections
-internal/db       Postgres access
-internal/cache    Redis access
-internal/auth     SSH key fingerprint handling
-internal/ingest   content ingestion pipeline
-config            app configuration
-deploy            systemd unit, docker-compose
+## Adding Content
+
+Stories are ingested from markdown files with YAML frontmatter.
+
+```markdown
+---
+title: Story Title
+section: ai_tools
+url: https://example.com
+published_at: 2026-07-03
+---
+
+Story summary body.
+```
+
+section values: ai_tools, cli_tools, oss_trends, lang_digest.
+
+```bash
+./bin/ingest -file story.md
+```
+
+Story appears immediately, no restart required.
+
+## License
+
+See LICENSE.

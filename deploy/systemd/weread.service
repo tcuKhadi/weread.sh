@@ -1,0 +1,13 @@
+[Unit]
+Description=weread.sh SSH TUI server
+After=network.target postgresql.service redis-server.service
+
+[Service]
+Type=simple
+ExecStart=/home/khadidev/theComeUp/projects/weread.sh/bin/weread
+Restart=on-failure
+User=khadidev
+WorkingDirectory=/home/khadidev/theComeUp/projects/weread.sh
+
+[Install]
+WantedBy=multi-user.target
